@@ -17,6 +17,7 @@ public class Config {
     private final String gmailAddress;
     private final String gmailAppPassword;
     private final String sessionCookies;
+    private final String sessionCookies2;
     private final String email2;
     private final String resumePdfUrl2;
     private final String resumeFileName2;
@@ -54,6 +55,7 @@ public class Config {
         this.gmailAddress = (gmail == null || gmail.trim().isEmpty()) ? (email == null ? "" : email.trim()) : gmail.trim();
         this.gmailAppPassword = readOptionalValue("gmail.app.password", "GMAIL_APP_PASSWORD", props);
         this.sessionCookies = loadSessionCookies(props);
+        this.sessionCookies2 = loadSecondSessionCookies(props);
 
         if (!hasSessionCookies()) {
             if (email == null || email.trim().isEmpty() || password == null || password.trim().isEmpty()) {
@@ -79,6 +81,22 @@ public class Config {
                 return Files.readString(file).trim();
             } catch (IOException e) {
                 throw new IllegalStateException("Could not read naukri-cookies.json: " + e.getMessage());
+            }
+        }
+        return null;
+    }
+
+    private String loadSecondSessionCookies(Properties props) {
+        String fromEnv = System.getenv("NAUKRI_COOKIES_2");
+        if (fromEnv != null && !fromEnv.trim().isEmpty()) return fromEnv.trim();
+        String fromProps = props.getProperty("naukri.cookies2");
+        if (fromProps != null && !fromProps.trim().isEmpty()) return fromProps.trim();
+        Path file = Paths.get("naukri-cookies-2.json");
+        if (Files.isRegularFile(file)) {
+            try {
+                return Files.readString(file).trim();
+            } catch (IOException e) {
+                throw new IllegalStateException("Could not read naukri-cookies-2.json: " + e.getMessage());
             }
         }
         return null;
@@ -141,6 +159,8 @@ public class Config {
     }
 
     public String getEmail2() { return email2; }
+    public String getSessionCookies2() { return sessionCookies2; }
+    public boolean hasSessionCookies2() { return sessionCookies2 != null && !sessionCookies2.trim().isEmpty(); }
     public String getResumePdfUrl2() { return resumePdfUrl2; }
     public String getResumeFileName2() { return resumeFileName2; }
     public boolean hasSecondAccount() { return email2 != null && !email2.trim().isEmpty(); }

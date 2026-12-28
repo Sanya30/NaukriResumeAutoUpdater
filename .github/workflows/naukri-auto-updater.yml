@@ -45,6 +45,7 @@ jobs:
           NAUKRI_COOKIES: ${{ secrets.NAUKRI_COOKIES }}
           NAUKRI_EMAIL_2: ${{ secrets.NAUKRI_EMAIL_2 }}
           RESUME_PDF_URL_2: ${{ secrets.RESUME_PDF_URL_2 }}
+          NAUKRI_COOKIES_2: ${{ secrets.NAUKRI_COOKIES_2 }}
           BROWSER_HEADLESS: 'true'
         run: java -jar target/nakuri-1.0-SNAPSHOT.jar
 

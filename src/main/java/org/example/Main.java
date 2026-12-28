@@ -15,6 +15,7 @@ public class Main {
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("d_MMM", Locale.ENGLISH);
     private static final Path COOKIE_FILE = Paths.get("naukri-cookies.json");
+    private static final Path COOKIE_FILE_2 = Paths.get("naukri-cookies-2.json");
 
     public static void main(String[] args) {
         boolean exportCookiesOnly = Arrays.asList(args).contains("--export-cookies");
@@ -78,8 +79,15 @@ public class Main {
                     GmailOtpReader secondOtpReader = config.hasGmailOtpConfig()
                             ? new GmailOtpReader(config.getGmailAddress(), config.getGmailAppPassword()) : null;
                     secondNaukri = new NaukriAutomation(config.isHeadless(), secondOtpReader);
-                    System.out.println("Signing in to second Naukri account");
-                    secondNaukri.login(config.getEmail2(), config.getPassword(), false);
+                    if (config.hasSessionCookies2()) {
+                        System.out.println("Using saved session cookies for second Naukri account");
+                        secondNaukri.loginWithCookies(config.getSessionCookies2());
+                    } else {
+                        System.out.println("Signing in to second Naukri account");
+                        secondNaukri.login(config.getEmail2(), config.getPassword(), false);
+                        secondNaukri.exportCookies(COOKIE_FILE_2);
+                        System.out.println("Second account cookies saved to " + COOKIE_FILE_2.toAbsolutePath());
+                    }
                     secondNaukri.uploadResume(secondResumePath);
                     LocalDate secondLastWorkingDay = LocalDate.now(IST).plusDays(15);
                     System.out.println("Setting second account last working day to " + secondLastWorkingDay);

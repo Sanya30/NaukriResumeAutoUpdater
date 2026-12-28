@@ -13,6 +13,7 @@ debug/
 
 # Saved Naukri login session (secret — never commit)
 naukri-cookies.json
+naukri-cookies-2.json
 
 # IDE / OS
 .idea/

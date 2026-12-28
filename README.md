@@ -64,6 +64,7 @@ In GitHub: **Settings → Secrets and variables → Actions → New repository s
 | `GMAIL_APP_PASSWORD` | Gmail App Password (not your normal Gmail password) |
 | `NAUKRI_EMAIL_2` | Second Naukri account email (optional) |
 | `RESUME_PDF_URL_2` | Second account's resume PDF URL (required with `NAUKRI_EMAIL_2`) |
+| `NAUKRI_COOKIES_2` | Second account's saved session cookies (recommended for Actions) |
 
 ### Cookie login for GitHub Actions (recommended)
 
@@ -99,6 +100,8 @@ GitHub cloud IPs are often blocked by Naukri captcha. Use a saved browser sessio
 After that, it runs on the schedule automatically.
 
 When `NAUKRI_EMAIL_2` and `RESUME_PDF_URL_2` are set, each run also signs in to the second account using the shared `NAUKRI_PASSWORD`, uploads its resume, and sets its expected last working day to 15 days from the run date. If Naukri asks for email OTP, the configured Gmail OTP reader is used.
+
+For the second account, run once locally with `BROWSER_HEADLESS=false` to sign in and save `naukri-cookies-2.json`, then set `NAUKRI_COOKIES_2` from that file with `gh secret set NAUKRI_COOKIES_2 < naukri-cookies-2.json`. Actions will use the saved session for account 2.
 
 ### Notes
 
