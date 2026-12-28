@@ -17,6 +17,9 @@ public class Config {
     private final String gmailAddress;
     private final String gmailAppPassword;
     private final String sessionCookies;
+    private final String email2;
+    private final String resumePdfUrl2;
+    private final String resumeFileName2;
 
     public Config() {
         Properties props = new Properties();
@@ -34,6 +37,12 @@ public class Config {
         this.password = readOptionalValue("naukri.user.password", "NAUKRI_PASSWORD", props);
         this.resumePdfUrl = readRequiredValue("resume.pdf.url", "RESUME_PDF_URL", props);
         this.resumeFileName = readRequiredValue("resume.file.name", "RESUME_FILE_NAME", props);
+        this.email2 = readOptionalValue("naukri.user.email2", "NAUKRI_EMAIL_2", props);
+        this.resumePdfUrl2 = readOptionalValue("resume.pdf.url2", "RESUME_PDF_URL_2", props);
+        this.resumeFileName2 = readOptionalValue("resume.file.name2", "RESUME_FILE_NAME_2", props);
+        if ((email2 == null || email2.trim().isEmpty()) != (resumePdfUrl2 == null || resumePdfUrl2.trim().isEmpty())) {
+            throw new IllegalStateException("Configure both naukri.user.email2 and resume.pdf.url2 (or both corresponding GitHub Actions secrets)");
+        }
 
         String runEverySecsStr = props.getProperty("run.every.secs", System.getenv().getOrDefault("RUN_EVERY_SECS", "10"));
         this.runEverySecs = Integer.parseInt(runEverySecsStr);
@@ -130,6 +139,11 @@ public class Config {
     public String getSessionCookies() {
         return sessionCookies;
     }
+
+    public String getEmail2() { return email2; }
+    public String getResumePdfUrl2() { return resumePdfUrl2; }
+    public String getResumeFileName2() { return resumeFileName2; }
+    public boolean hasSecondAccount() { return email2 != null && !email2.trim().isEmpty(); }
 
     public boolean hasSessionCookies() {
         return sessionCookies != null && !sessionCookies.trim().isEmpty();

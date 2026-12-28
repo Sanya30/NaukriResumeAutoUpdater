@@ -65,6 +65,32 @@ public class Main {
                     naukri.quit();
                 }
             }
+            if (!exportCookiesOnly && exitCode == 0 && config.hasSecondAccount()) {
+                String secondBaseName = config.getResumeFileName2() == null
+                        || config.getResumeFileName2().trim().isEmpty()
+                        ? config.getResumeFileName() : config.getResumeFileName2();
+                String secondDatedName = withTodayDate(secondBaseName);
+                String secondResumePath = ResumeDownloader.resolveResume(
+                        config.getResumePdfUrl2(), secondBaseName, secondDatedName);
+
+                NaukriAutomation secondNaukri = null;
+                try {
+                    GmailOtpReader secondOtpReader = config.hasGmailOtpConfig()
+                            ? new GmailOtpReader(config.getGmailAddress(), config.getGmailAppPassword()) : null;
+                    secondNaukri = new NaukriAutomation(config.isHeadless(), secondOtpReader);
+                    System.out.println("Signing in to second Naukri account");
+                    secondNaukri.login(config.getEmail2(), config.getPassword(), false);
+                    secondNaukri.uploadResume(secondResumePath);
+                    LocalDate secondLastWorkingDay = LocalDate.now(IST).plusDays(15);
+                    System.out.println("Setting second account last working day to " + secondLastWorkingDay);
+                    secondNaukri.updateLastWorkingDay(secondLastWorkingDay);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    exitCode = 1;
+                } finally {
+                    if (secondNaukri != null) secondNaukri.quit();
+                }
+            }
         } catch (IOException e) {
             System.err.println("Failed to download resume: " + e.getMessage());
             exitCode = 1;
