@@ -210,6 +210,19 @@ public class NaukriAutomation {
             ((JavascriptExecutor) driver).executeScript("arguments[0].click();", edit);
             wait.until(ExpectedConditions.visibilityOfElementLocated(By.id("saveBasicDetailsBtn")));
 
+            // Naukri's current profile form exposes only "Availability to join"
+            // choices (15 days or less through more than 3 months). Older versions
+            // had a separate "Serving notice period" choice (data-id=6) that
+            // revealed the last-working-day fields. Do not select a different
+            // availability option or fail the entire resume upload when that
+            // legacy control is absent.
+            List<WebElement> servingNoticeOptions = driver.findElements(
+                    By.cssSelector(".notice-period-container .chip-item[data-id='6']")
+            );
+            if (servingNoticeOptions.isEmpty()) {
+                logger.info("Naukri does not expose the serving-notice last-working-day fields; skipping that optional update");
+                return;
+            }
             WebElement servingNotice = wait.until(ExpectedConditions.elementToBeClickable(
                     By.cssSelector(".notice-period-container .chip-item[data-id='6']")
             ));
